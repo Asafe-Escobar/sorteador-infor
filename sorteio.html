@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteio</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --error: #f87171;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    padding: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  p.subtitle { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+  .palco {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 20px;
+    margin-bottom: 24px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .palco .nome-girando {
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .palco .rotulo-vencedor {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .palco .nome-vencedor {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .palco .numero-vencedor {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  button {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #05220f;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 6px;
+  }
+  button:hover:not(:disabled) { background: var(--accent-hover); }
+  button.secundario {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .erro {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(248,113,113,0.12);
+    border: 1px solid var(--error);
+    color: #fecaca;
+    font-size: 14px;
+    display: none;
+  }
+  .lista-ganhadores {
+    margin-top: 24px;
+    text-align: left;
+  }
+  .lista-ganhadores h3 {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .lista-ganhadores ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .lista-ganhadores li {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .lista-ganhadores li span:last-child {
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🎉 Sorteio</h1>
+  <p class="subtitle">Clique em "Sortear" para escolher o próximo vencedor</p>
+
+  <div class="palco" id="palco">
+    <div class="nome-girando" id="texto-palco">Clique em "Sortear" para começar</div>
+  </div>
+
+  <div>
+    <button id="btn-sortear">Sortear vencedor</button>
+    <button class="secundario" id="btn-atualizar">Atualizar lista</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="erro" id="erro"></div>
+
+  <div class="lista-ganhadores" id="lista-ganhadores" style="display:none;">
+    <h3>Ganhadores sorteados nesta sessão</h3>
+    <ul id="ul-ganhadores"></ul>
+  </div>
+</div>
+
+<script>
+  // Cole aqui a mesma URL do Web App usada no index.html
+  const URL_WEB_APP = 'https://script.google.com/macros/s/AKfycbznXQxCF_LJdy9NfD1U92gRwWnw1m07eK0TVK5Nb8mVZk5G_l-Pwm5nx_cFjUuBBuhu/exec';
+
+  const palco = document.getElementById('palco');
+  const textoPalco = document.getElementById('texto-palco');
+  const btnSortear = document.getElementById('btn-sortear');
+  const btnAtualizar = document.getElementById('btn-atualizar');
+  const statusEl = document.getElementById('status');
+  const erroEl = document.getElementById('erro');
+  const listaGanhadores = document.getElementById('lista-ganhadores');
+  const ulGanhadores = document.getElementById('ul-ganhadores');
+
+  let participantes = [];
+  let jaSorteados = [];
+
+  async function carregarParticipantes() {
+    esconderErro();
+    statusEl.textContent = 'Carregando participantes...';
+    try {
+      const resp = await fetch(URL_WEB_APP + '?acao=listar');
+      const dados = await resp.json();
+      if (!dados.ok) throw new Error(dados.erro || 'Falha ao carregar.');
+      participantes = dados.participantes || [];
+      statusEl.textContent = participantes.length + ' participante(s) carregado(s).';
+    } catch (err) {
+      mostrarErro('Não foi possível carregar os participantes. Verifique a URL do Web App e sua internet.');
+      statusEl.textContent = '';
+    }
+  }
+
+  function mostrarErro(msg) {
+    erroEl.textContent = msg;
+    erroEl.style.display = 'block';
+  }
+
+  function esconderErro() {
+    erroEl.style.display = 'none';
+  }
+
+  btnAtualizar.addEventListener('click', carregarParticipantes);
+
+  btnSortear.addEventListener('click', async function () {
+    esconderErro();
+
+    const disponiveis = participantes.filter(function (p) {
+      return !jaSorteados.some(function (g) { return g.numero === p.numero; });
+    });
+
+    if (disponiveis.length === 0) {
+      mostrarErro(participantes.length === 0
+        ? 'Nenhum participante carregado. Clique em "Atualizar lista".'
+        : 'Todos os participantes já foram sorteados nesta sessão.');
+      return;
+    }
+
+    btnSortear.disabled = true;
+    btnAtualizar.disabled = true;
+
+    const vencedor = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+
+    await animarSorteio(disponiveis, vencedor);
+
+    jaSorteados.push(vencedor);
+    atualizarListaGanhadores();
+
+    btnSortear.disabled = false;
+    btnAtualizar.disabled = false;
+  });
+
+  function animarSorteio(disponiveis, vencedor) {
+    return new Promise(function (resolve) {
+      const duracaoMs = 2200;
+      const intervaloMs = 80;
+      const inicio = Date.now();
+
+      const intervalo = setInterval(function () {
+        const aleatorio = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+        textoPalco.textContent = aleatorio.nome + ' — nº ' + aleatorio.numero;
+
+        if (Date.now() - inicio >= duracaoMs) {
+          clearInterval(intervalo);
+          palco.innerHTML =
+            '<div class="rotulo-vencedor">Vencedor(a):</div>' +
+            '<div class="nome-vencedor">' + vencedor.nome + '</div>' +
+            '<div class="numero-vencedor">Nº ' + vencedor.numero + '</div>';
+          resolve();
+        }
+      }, intervaloMs);
+    });
+  }
+
+  function atualizarListaGanhadores() {
+    listaGanhadores.style.display = jaSorteados.length ? 'block' : 'none';
+    ulGanhadores.innerHTML = jaSorteados.map(function (g) {
+      return '<li><span>' + g.nome + '</span><span>Nº ' + g.numero + '</span></li>';
+    }).join('');
+  }
+
+  carregarParticipantes();
+</script>
+
+</body>
+</html>

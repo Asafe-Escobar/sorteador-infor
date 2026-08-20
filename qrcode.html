@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Participe do Sorteio</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 56px 64px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  h1 {
+    font-size: 44px;
+    margin: 0 0 12px;
+  }
+  p.subtitle {
+    font-size: 22px;
+    color: var(--muted);
+    margin: 0 0 36px;
+  }
+  .qr-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    display: inline-block;
+  }
+  .qr-box img {
+    display: block;
+    width: 320px;
+    height: 320px;
+  }
+  .link {
+    margin-top: 28px;
+    font-size: 18px;
+    color: var(--accent);
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🎟️ Participe do Sorteio!</h1>
+  <p class="subtitle">Escaneie o QR Code com a câmera do seu celular</p>
+
+  <div class="qr-box">
+    <img id="qr-img" alt="QR Code para cadastro no sorteio">
+  </div>
+
+  <div class="link" id="link-texto"></div>
+</div>
+
+<script>
+  // Cole aqui o link público do seu index.html depois de hospedar (ex: GitHub Pages)
+  const LINK_CADASTRO = 'COLE_AQUI_O_LINK_PUBLICO_DO_CADASTRO';
+
+  const qrImg = document.getElementById('qr-img');
+  const linkTexto = document.getElementById('link-texto');
+
+  qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent(LINK_CADASTRO);
+  linkTexto.textContent = LINK_CADASTRO;
+</script>
+
+</body>
+</html>
