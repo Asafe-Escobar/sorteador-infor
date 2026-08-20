@@ -30,14 +30,14 @@ function doPost(e) {
         if (String(linhas[i][2]).toLowerCase() === email) {
           return responder({
             ok: false,
-            erro: 'Este email já está cadastrado. Seu número da sorte é ' + linhas[i][6] + '.'
+            erro: 'Este email já está cadastrado. Seu número da sorte é ' + linhas[i][4] + '.'
           });
         }
       }
 
       var usados = {};
       for (var i = 1; i < linhas.length; i++) {
-        usados[linhas[i][6]] = true;
+        usados[linhas[i][4]] = true;
       }
 
       var faixa = NUMERO_MAX - NUMERO_MIN + 1;
@@ -51,7 +51,7 @@ function doPost(e) {
         tentativas++;
       } while (usados[numero] && tentativas < 5000);
 
-      sheet.appendRow([new Date(), nome, email, telefone, municipio, cargo, numero]);
+      sheet.appendRow([new Date(), nome, email, telefone, numero, municipio, cargo]);
       return responder({ ok: true, numero: numero });
     } finally {
       lock.releaseLock();
@@ -74,7 +74,7 @@ function listarParticipantes() {
   var linhas = sheet.getDataRange().getValues();
   var participantes = [];
   for (var i = 1; i < linhas.length; i++) {
-    participantes.push({ nome: linhas[i][1], numero: linhas[i][6] });
+    participantes.push({ nome: linhas[i][1], numero: linhas[i][4] });
   }
   return responder({ ok: true, participantes: participantes });
 }
@@ -106,9 +106,9 @@ function sortearVencedor() {
     'Nome: ' + vencedor[1] + '\n' +
     'Email: ' + vencedor[2] + '\n' +
     'Telefone: ' + vencedor[3] + '\n' +
-    'Município: ' + vencedor[4] + '\n' +
-    'Cargo: ' + vencedor[5] + '\n' +
-    'Número da sorte: ' + vencedor[6],
+    'Número da sorte: ' + vencedor[4] + '\n' +
+    'Município: ' + vencedor[5] + '\n' +
+    'Cargo: ' + vencedor[6],
     ui.ButtonSet.OK
   );
 }
@@ -118,7 +118,7 @@ function getAba() {
   var sheet = ss.getSheetByName(NOME_ABA);
   if (!sheet) {
     sheet = ss.insertSheet(NOME_ABA);
-    sheet.appendRow(['Data/Hora', 'Nome', 'Email', 'Telefone', 'Município', 'Cargo', 'Número da Sorte']);
+    sheet.appendRow(['Data/Hora', 'Nome', 'Email', 'Telefone', 'Número da Sorte', 'Município', 'Cargo']);
   }
   return sheet;
 }
