@@ -12,9 +12,11 @@ function doPost(e) {
     var nome = (data.nome || '').trim();
     var email = (data.email || '').trim().toLowerCase();
     var telefone = (data.telefone || '').trim();
+    var municipio = (data.municipio || '').trim();
+    var cargo = (data.cargo || '').trim();
 
-    if (!nome || !email || !telefone) {
-      return responder({ ok: false, erro: 'Preencha nome, email e número de contato.' });
+    if (!nome || !email || !telefone || !municipio || !cargo) {
+      return responder({ ok: false, erro: 'Preencha nome, email, número de contato, município e cargo.' });
     }
 
     var lock = LockService.getScriptLock();
@@ -28,14 +30,14 @@ function doPost(e) {
         if (String(linhas[i][2]).toLowerCase() === email) {
           return responder({
             ok: false,
-            erro: 'Este email já está cadastrado. Seu número da sorte é ' + linhas[i][4] + '.'
+            erro: 'Este email já está cadastrado. Seu número da sorte é ' + linhas[i][6] + '.'
           });
         }
       }
 
       var usados = {};
       for (var i = 1; i < linhas.length; i++) {
-        usados[linhas[i][4]] = true;
+        usados[linhas[i][6]] = true;
       }
 
       var faixa = NUMERO_MAX - NUMERO_MIN + 1;
@@ -49,7 +51,7 @@ function doPost(e) {
         tentativas++;
       } while (usados[numero] && tentativas < 5000);
 
-      sheet.appendRow([new Date(), nome, email, telefone, numero]);
+      sheet.appendRow([new Date(), nome, email, telefone, municipio, cargo, numero]);
       return responder({ ok: true, numero: numero });
     } finally {
       lock.releaseLock();
@@ -72,7 +74,7 @@ function listarParticipantes() {
   var linhas = sheet.getDataRange().getValues();
   var participantes = [];
   for (var i = 1; i < linhas.length; i++) {
-    participantes.push({ nome: linhas[i][1], numero: linhas[i][4] });
+    participantes.push({ nome: linhas[i][1], numero: linhas[i][6] });
   }
   return responder({ ok: true, participantes: participantes });
 }
@@ -104,7 +106,9 @@ function sortearVencedor() {
     'Nome: ' + vencedor[1] + '\n' +
     'Email: ' + vencedor[2] + '\n' +
     'Telefone: ' + vencedor[3] + '\n' +
-    'Número da sorte: ' + vencedor[4],
+    'Município: ' + vencedor[4] + '\n' +
+    'Cargo: ' + vencedor[5] + '\n' +
+    'Número da sorte: ' + vencedor[6],
     ui.ButtonSet.OK
   );
 }
@@ -114,7 +118,7 @@ function getAba() {
   var sheet = ss.getSheetByName(NOME_ABA);
   if (!sheet) {
     sheet = ss.insertSheet(NOME_ABA);
-    sheet.appendRow(['Data/Hora', 'Nome', 'Email', 'Telefone', 'Número da Sorte']);
+    sheet.appendRow(['Data/Hora', 'Nome', 'Email', 'Telefone', 'Município', 'Cargo', 'Número da Sorte']);
   }
   return sheet;
 }

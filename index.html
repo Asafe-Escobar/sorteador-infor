@@ -151,6 +151,12 @@
       <label for="telefone">Telefone / WhatsApp</label>
       <input type="tel" id="telefone" required placeholder="(00) 00000-0000">
 
+      <label for="municipio">Município / Cidade</label>
+      <input type="text" id="municipio" required placeholder="Sua cidade">
+
+      <label for="cargo">Cargo</label>
+      <input type="text" id="cargo" required placeholder="Seu cargo">
+
       <button type="submit" id="btn-enviar">Cadastrar</button>
     </form>
 
@@ -188,6 +194,8 @@
     const nome = document.getElementById('nome').value.trim();
     const email = document.getElementById('email').value.trim();
     const telefone = document.getElementById('telefone').value.trim();
+    const municipio = document.getElementById('municipio').value.trim();
+    const cargo = document.getElementById('cargo').value.trim();
 
     botao.disabled = true;
     botao.textContent = 'Enviando...';
@@ -197,7 +205,7 @@
       const resposta = await fetch(URL_WEB_APP, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ nome, email, telefone })
+        body: JSON.stringify({ nome, email, telefone, municipio, cargo })
       });
       const dados = await resposta.json();
 
